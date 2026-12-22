@@ -4,6 +4,7 @@
  */
 
 import {useEffect, useRef, useState} from 'react';
+import {Languages, Moon, Sun} from 'lucide-react';
 
 const MODELS =
   'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261102_042056_1a704ff7-b0e5-4a9f-bbda-62392b819fb6.png&w=3840&q=85';
@@ -47,6 +48,23 @@ const KB = [0, 0, 1.5, 4, 8, 12, 17];
 const KO = [1, 1, 1, 1, 0.86, 0.5, 0];
 
 const N = LOOKS.length;
+const ARABIC_ITEM_NAMES: Record<string, string> = {
+  'Feather Jacket': 'جاكيت ريش',
+  'Satin Wide Leg Trousers': 'بنطال ساتان واسع',
+  'Pleated Dress': 'فستان بكسرات',
+  'Gold Waist Belt': 'حزام خصر ذهبي',
+  'Satin Trench Dress': 'فستان ترنش ساتان',
+  'Top Handle Bag': 'حقيبة بمقبض علوي',
+  'Billow Sleeve Blouse': 'بلوزة بأكمام واسعة',
+  'Tie Waist Trousers': 'بنطال برباط خصر',
+  'Powder Long Coat': 'معطف طويل بلون باودر',
+  'Ivory Straight Trousers': 'بنطال مستقيم عاجي',
+  'Sculpted Ruffle Top': 'بلوزة بكشكشة منحوتة',
+  'Pleated Maxi Skirt': 'تنورة ماكسي بكسرات',
+};
+const translateItem = (name: string, language: 'en' | 'ar') =>
+  language === 'ar' ? ARABIC_ITEM_NAMES[name] ?? name : name;
+
 const ROLL_NUMBERS = Array.from({length: N + 1}, (_, i) => FIRST + (i % N));
 
 const wrap = (x: number, n: number) => ((x % n) + n) % n;
@@ -84,6 +102,78 @@ export default function App() {
   const [cart, setCart] = useState(0);
   const [saved, setSaved] = useState<Record<number, boolean>>({});
   const [ready, setReady] = useState(false);
+  const [language, setLanguage] = useState<'en' | 'ar'>(() =>
+    window.localStorage.getItem('clothes-language') === 'ar' ? 'ar' : 'en',
+  );
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    window.localStorage.getItem('clothes-theme') === 'dark' ? 'dark' : 'light',
+  );
+
+  const copy = language === 'ar'
+    ? {
+        sections: 'الأقسام',
+        runway: 'منصة العرض',
+        maison: 'الدار',
+        lookbook: 'كتالوج الإطلالات',
+        shop: 'تسوق',
+        login: 'تسجيل الدخول',
+        search: 'بحث',
+        saved: 'المفضلة',
+        bag: 'الحقيبة',
+        cart: 'السلة',
+        departments: 'التصنيفات',
+        collections: 'المجموعات',
+        clothing: 'الملابس',
+        beauty: 'الجمال',
+        accessories: 'الإكسسوارات',
+        ourWorld: 'عالمنا',
+        season: 'ربيع وصيف 2027',
+        intro: 'رحلة بين النعومة والقوة. مجموعة الموسم الجديد من Maison Vell تجمع بين الخامات الرقيقة والتصاميم العصرية، لتمنحك إطلالة أكثر جمالًا.',
+        look: 'إطلالة',
+        shopLook: 'تسوق الإطلالة',
+        stageLabel: 'إطلالات منصة العرض. اسحب أو مرّر أو استخدم الأسهم لتغيير الإطلالة.',
+        pieces: 'قطع هذه الإطلالة',
+        save: 'حفظ',
+        add: 'إضافة',
+        darkMode: 'تفعيل الوضع الليلي',
+        lightMode: 'تفعيل الوضع النهاري',
+      }
+    : {
+        sections: 'Sections',
+        runway: 'Runway',
+        maison: 'The Maison',
+        lookbook: 'Lookbook',
+        shop: 'Shop',
+        login: 'Login',
+        search: 'Search',
+        saved: 'Saved',
+        bag: 'Bag',
+        cart: 'Cart',
+        departments: 'Departments',
+        collections: 'Collections',
+        clothing: 'Clothing',
+        beauty: 'Beauty',
+        accessories: 'Accessories',
+        ourWorld: 'Our World',
+        season: 'Spring Summer 2027',
+        intro: 'A study in softness and strength. The new season collection from Maison Vell blends delicate textures and modern silhouettes, crafted for a more beautiful tomorrow.',
+        look: 'Look',
+        shopLook: 'Shop the look',
+        stageLabel: 'Runway looks. Drag, scroll or use the arrow keys to change look.',
+        pieces: 'Pieces in this look',
+        save: 'Save',
+        add: 'Add',
+        darkMode: 'Switch to dark mode',
+        lightMode: 'Switch to light mode',
+      };
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('clothes-language', language);
+    window.localStorage.setItem('clothes-theme', theme);
+  }, [language, theme]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -326,45 +416,65 @@ export default function App() {
             <a className="brand wide" href="#" aria-label="Maison Vell">
               Maison Vell
             </a>
-            <nav className="tabs wide" aria-label="Sections">
+            <nav className="tabs wide" aria-label={copy.sections}>
               <a className="on" href="#" aria-current="page">
-                Runway
+                {copy.runway}
               </a>
-              <a href="#">The Maison</a>
-              <a href="#">Lookbook</a>
-              <a href="#">Shop</a>
+              <a href="#">{copy.maison}</a>
+              <a href="#">{copy.lookbook}</a>
+              <a href="#">{copy.shop}</a>
             </nav>
             <div className="acct wide">
-              <a href="#">Login</a>
-              <a href="#" aria-label="Search">
+              <a href="#">{copy.login}</a>
+              <a href="#" aria-label={copy.search}>
                 <svg viewBox="0 0 24 24">
                   <circle cx="10.5" cy="10.5" r="6.5" />
                   <path d="m15.5 15.5 5 5" />
                 </svg>
               </a>
-              <a href="#" aria-label="Saved">
+              <a href="#" aria-label={copy.saved}>
                 <svg viewBox="0 0 24 24">
                   <path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.500 9C20.500 15 12 20 12 20Z" />
                 </svg>
               </a>
-              <a href="#" aria-label="Bag">
+              <a href="#" aria-label={copy.bag}>
                 <svg viewBox="0 0 24 24">
                   <path d="M5 8h14l1 13H4Z" />
                   <path d="M9 10V6a3 3 0 0 1 6 0v4" />
                 </svg>
               </a>
-              <a href="#">
-                Cart (<span id="cart">{cart}</span>)
+              <a href="#" aria-label={copy.cart}>
+                {copy.cart} (<span id="cart">{cart}</span>)
               </a>
+              <button
+                type="button"
+                className="tool-button"
+                aria-label={theme === 'dark' ? copy.lightMode : copy.darkMode}
+                title={theme === 'dark' ? copy.lightMode : copy.darkMode}
+                aria-pressed={theme === 'dark'}
+                onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+              >
+                {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                className="tool-button language-button"
+                aria-label={language === 'en' ? 'Switch to Arabic' : 'Switch to English'}
+                title={language === 'en' ? 'Switch to Arabic' : 'Switch to English'}
+                onClick={() => setLanguage((current) => current === 'en' ? 'ar' : 'en')}
+              >
+                <Languages aria-hidden="true" />
+                <span>{language === 'en' ? 'العربية' : 'English'}</span>
+              </button>
             </div>
           </div>
-          <nav className="r2 wide" aria-label="Departments">
-            <a href="#">Collections</a>
-            <a href="#">Clothing</a>
-            <a href="#">Lookbook</a>
-            <a href="#">Beauty</a>
-            <a href="#">Accessories</a>
-            <a href="#">Our World</a>
+          <nav className="r2 wide" aria-label={copy.departments}>
+            <a href="#">{copy.collections}</a>
+            <a href="#">{copy.clothing}</a>
+            <a href="#">{copy.lookbook}</a>
+            <a href="#">{copy.beauty}</a>
+            <a href="#">{copy.accessories}</a>
+            <a href="#">{copy.ourWorld}</a>
           </nav>
         </header>
         <main>
@@ -372,7 +482,7 @@ export default function App() {
             className="stage"
             id="stage"
             ref={stageRef}
-            aria-label="Runway looks. Drag, scroll or use the arrow keys to change look."
+            aria-label={copy.stageLabel}
             tabIndex={0}
           >
             <div className="line" id="line">
@@ -390,15 +500,12 @@ export default function App() {
               ))}
             </div>
             <div className="intro">
-              <h2 className="wide">Spring Summer 2027</h2>
-              <p>
-                A study in softness and strength. The new season collection from Maison Vell blends delicate textures
-                and modern silhouettes, crafted for a more beautiful tomorrow.
-              </p>
+              <h2 className="wide">{copy.season}</h2>
+              <p>{copy.intro}</p>
             </div>
             <div className="tag">
               <div className="look wide" aria-live="polite">
-                <span>Look</span>
+                <span>{copy.look}</span>
                 <span className="win">
                   <span className="roll" id="roll" ref={rollRef}>
                     {ROLL_NUMBERS.map((num, idx) => (
@@ -408,12 +515,12 @@ export default function App() {
                 </span>
               </div>
               <a className="shop wide" href="#">
-                Shop the look
+                {copy.shopLook}
               </a>
             </div>
             <div className="ring" id="ring" ref={ringRef} />
           </section>
-          <aside className="rail" id="rail" ref={railRef} aria-label="Pieces in this look">
+          <aside className="rail" id="rail" ref={railRef} aria-label={copy.pieces}>
             {ITEMS.map(([a, b, c, d, name, price], i) => (
               <article
                 key={i}
@@ -426,7 +533,7 @@ export default function App() {
                   type="button"
                   className="fav"
                   aria-pressed={Boolean(saved[i])}
-                  aria-label={`Save ${name}`}
+                  aria-label={`${copy.save} ${translateItem(name, language)}`}
                   onClick={() => setSaved((prev) => ({...prev, [i]: !prev[i]}))}
                 >
                   <svg viewBox="0 0 24 24">
@@ -437,12 +544,12 @@ export default function App() {
                   <CropImage href={PIECES} x0={a} y0={c} w={b - a} h={d - c} sheetW={960} sheetH={720} />
                 </span>
                 <div className="meta">
-                  <h3 className="wide">{name}</h3>
+                  <h3 className="wide">{translateItem(name, language)}</h3>
                   <span>{price}</span>
                   <button
                     type="button"
                     className="add"
-                    aria-label={`Add ${name} to cart`}
+                    aria-label={`${copy.add} ${translateItem(name, language)} ${copy.cart}`}
                     onClick={() => setCart((n) => n + 1)}
                   />
                 </div>
